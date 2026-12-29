@@ -1,0 +1,15 @@
+services:
+  mysql-replica:
+    command:
+      - --server-id=2
+      - --relay-log=relay-bin
+      - --relay-log-recovery=ON
+      - --skip-networking
+      - --skip-replica-start
+      - --super-read-only=OFF
+      - --read-only=OFF
+      - --init-file=/etc/mysql/reset-replica-root.sql
+    volumes:
+      - ./mysql/reset-replica-root.sql:/etc/mysql/reset-replica-root.sql:ro
+    healthcheck:
+      test: ["CMD", "mysql", "--protocol=SOCKET", "-uroot", "-plearning", "-e", "SELECT 1"]

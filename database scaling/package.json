@@ -1,0 +1,14 @@
+{
+  "name": "mysql-sharding-lab",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "db:up": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start-db.ps1",
+    "db:recover-replica": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start-db.ps1 -RecoverReplicaRoot"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mysql2": "^3.14.0"
+  }
+}

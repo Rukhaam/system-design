@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sharding and Replication Lab</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <main>
+        <header><span class="eyebrow">SYSTEM DESIGN LAB / 01</span>
+            <h1>See sharding in action<span>.</span></h1>
+            <p>Three shards split the users by ID. Each shard has a primary and a replica.</p>
+        </header>
+        <section class="lesson">
+            <div><span class="label">THE ROUTING RULE</span>
+                <h2>Write primary <span>/</span> Read replica</h2>
+                <p>The user ID selects a shard. If its replica misses the user, the API reads from that shard’s primary.</p>
+            </div>
+            <div class="example">PRIMARY <b>&rarr;</b> ASYNC <b>&rarr;</b> REPLICA</div>
+        </section>
+        <div class="grid">
+            <section class="panel"><span class="label">01 / SEND A REQUEST</span>
+                <h2>Try it yourself</h2>
+                <form id="form"><label for="id">User ID</label><input id="id" type="number" min="1" step="1" value="7"
+                        required><label for="name">Name <small>(for writes)</small></label><input id="name"
+                        maxlength="100" placeholder="e.g. Ada Lovelace">
+                    <label class="consistency"><input type="checkbox" id="strong"> Read directly from the primary</label>
+                    <div class="buttons"><button type="submit">Save user</button><button type="button"
+                            id="read" class="secondary">Find user</button></div>
+                </form>
+                <p class="hint">IDs 1, 2, and 3 route to shards 1, 2, and 3. The pattern repeats for higher IDs.</p>
+            </section>
+            <section class="panel">
+                <div class="panel-head">
+                    <div><span class="label">02 / FOLLOW THE REQUEST</span>
+                        <h2>Request trace</h2>
+                    </div><span class="live">LIVE</span>
+                </div>
+                <div id="trace" class="trace empty">Your request’s path will appear here.</div>
+            </section>
+        </div>
+        <section class="database">
+            <div class="panel-head">
+                <div><span class="label">03 / DATABASE LAYER</span>
+                    <h2>Shard status</h2>
+                </div><button class="refresh" id="refresh">Refresh</button>
+            </div>
+            <div id="shards" class="shards"></div>
+            <p class="hint">Each replica copies its own shard. Primary and replica counts can differ while replication catches up.</p>
+        </section>
+        <footer>SHARDING AND REPLICATION LAB</footer>
+    </main>
+    <script src="/app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,97 @@
+# Keep the existing Docker volumes when the project folder moves.
+name: system-design-01
+
+x-mysql: &mysql
+  image: mysql:8.4
+  healthcheck:
+    test: ["CMD", "bash", "-c", "true </dev/tcp/127.0.0.1/3306"]
+    interval: 5s
+    timeout: 5s
+    retries: 30
+    start_period: 30s
+x-credentials: &credentials
+  MYSQL_ROOT_PASSWORD: learning
+  MYSQL_ROOT_HOST: "%"
+x-primary: &primary
+  <<: *mysql
+  environment:
+    <<: *credentials
+    MYSQL_DATABASE: sharding_lab
+x-replica: &replica
+  <<: *mysql
+  environment: *credentials
+x-setup: &setup
+  image: mysql:8.4
+  entrypoint: ["bash", "/setup-replication.sh"]
+  volumes:
+    - ./mysql/start-replica.sh:/setup-replication.sh:ro
+
+services:
+  mysql-primary:
+    <<: *primary
+    command: ["--server-id=1", "--log-bin=mysql-bin", "--binlog-format=ROW"]
+    ports: ["127.0.0.1:3307:3306"]
+    volumes:
+      - primary-data:/var/lib/mysql
+      - ./mysql/primary-init.sql:/docker-entrypoint-initdb.d/primary-init.sql:ro
+  mysql-replica:
+    <<: *replica
+    command: ["--server-id=2", "--relay-log=relay-bin", "--relay-log-recovery=ON", "--read-only=ON", "--replicate-wild-do-table=sharding_lab.%"]
+    ports: ["127.0.0.1:3308:3306"]
+    volumes:
+      - replica-data:/var/lib/mysql
+  replication-setup:
+    <<: *setup
+    depends_on:
+      mysql-primary: {condition: service_healthy}
+      mysql-replica: {condition: service_healthy}
+
+  mysql-primary-2:
+    <<: *primary
+    command: ["--server-id=3", "--log-bin=mysql-bin", "--binlog-format=ROW"]
+    ports: ["127.0.0.1:3309:3306"]
+    volumes:
+      - primary-data-2:/var/lib/mysql
+  mysql-replica-2:
+    <<: *replica
+    command: ["--server-id=4", "--relay-log=relay-bin", "--relay-log-recovery=ON", "--read-only=ON", "--replicate-wild-do-table=sharding_lab.%"]
+    ports: ["127.0.0.1:3310:3306"]
+    volumes:
+      - replica-data-2:/var/lib/mysql
+  replication-setup-2:
+    <<: *setup
+    environment:
+      PRIMARY_HOST: mysql-primary-2
+      REPLICA_HOST: mysql-replica-2
+    depends_on:
+      mysql-primary-2: {condition: service_healthy}
+      mysql-replica-2: {condition: service_healthy}
+
+  mysql-primary-3:
+    <<: *primary
+    command: ["--server-id=5", "--log-bin=mysql-bin", "--binlog-format=ROW"]
+    ports: ["127.0.0.1:3311:3306"]
+    volumes:
+      - primary-data-3:/var/lib/mysql
+  mysql-replica-3:
+    <<: *replica
+    command: ["--server-id=6", "--relay-log=relay-bin", "--relay-log-recovery=ON", "--read-only=ON", "--replicate-wild-do-table=sharding_lab.%"]
+    ports: ["127.0.0.1:3312:3306"]
+    volumes:
+      - replica-data-3:/var/lib/mysql
+  replication-setup-3:
+    <<: *setup
+    environment:
+      PRIMARY_HOST: mysql-primary-3
+      REPLICA_HOST: mysql-replica-3
+    depends_on:
+      mysql-primary-3: {condition: service_healthy}
+      mysql-replica-3: {condition: service_healthy}
+
+volumes:
+  primary-data:
+  replica-data:
+  primary-data-2:
+  replica-data-2:
+  primary-data-3:
+  replica-data-3:
