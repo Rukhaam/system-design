@@ -14,7 +14,7 @@ Use `GET /api/users/:id?consistency=strong` or the **Read directly from the prim
 
 ## Start or upgrade
 
-Run from this folder in PowerShell with Docker Desktop running. Stop any running copy of the app before upgrading from the single-pair layout, so it cannot write to the old layout during migration.
+Run from this folder or its `system-design-01` parent in PowerShell with Docker Desktop running. Stop any running copy of the app before upgrading from the single-pair layout, so it cannot write to the old layout during migration.
 
 ```powershell
 npm.cmd run db:up

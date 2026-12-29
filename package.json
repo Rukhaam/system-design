@@ -1,0 +1,9 @@
+{
+  "name": "database-scaling-workspace",
+  "private": true,
+  "scripts": {
+    "start": "npm --prefix \"./database scaling\" start",
+    "db:up": "npm --prefix \"./database scaling\" run db:up",
+    "db:recover-replica": "npm --prefix \"./database scaling\" run db:recover-replica"
+  }
+}

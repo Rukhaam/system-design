@@ -18,11 +18,13 @@ function createShards() {
     connectTimeout: 3000,
   };
 
-  return shardPorts.map(([primaryPort, replicaPort], index) => ({
+  const shards= shardPorts.map(([primaryPort, replicaPort], index) => ({
     number: index + 1,
     primary: { port: primaryPort, pool: mysql.createPool({ ...options, port: primaryPort }) },
     replica: { port: replicaPort, pool: mysql.createPool({ ...options, port: replicaPort }) },
   }));
+  console.log(shards)
+  return shards;
 }
 
 function shardIndex(id) {
