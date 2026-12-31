@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Token Cache Lab</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="lab">
+      <header class="intro">
+        <h1>Token Cache Lab</h1>
+        <p>Sign in to see where your token came from. The app checks Redis first and falls back to PostgreSQL if the token is missing or Redis is slow.</p>
+      </header>
+
+      <div class="workspace">
+        <section class="panel session-panel" aria-labelledby="session-heading">
+          <h2 id="session-heading">Session</h2>
+          <p id="message" role="status"></p>
+
+          <form id="login-form">
+            <label for="name">Name</label>
+            <input id="name" name="name" autocomplete="username" value="demo" required>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" value="cache-demo" required>
+            <button id="login-button" type="submit" disabled>Sign in</button>
+          </form>
+
+          <div id="active-session" hidden>
+            <p id="signed-in-user"></p>
+            <dl class="token-details">
+              <dt>Demo token</dt>
+              <dd><code id="token"></code></dd>
+              <dt>Retrieved from</dt>
+              <dd id="source"></dd>
+            </dl>
+            <div class="expiry">
+              <label for="lifetime">Time until expiry</label>
+              <span id="countdown"></span>
+            </div>
+            <progress id="lifetime" value="0" max="60000"></progress>
+            <button id="logout-button" type="button">Sign out</button>
+          </div>
+        </section>
+
+        <section class="panel metrics-panel" aria-labelledby="metrics-heading">
+          <h2 id="metrics-heading">Token lookup times</h2>
+          <p class="hint">Server-side time spent fetching the token on each successful read.</p>
+          <div class="metrics">
+            <div class="metric postgres">
+              <h3>PostgreSQL</h3>
+              <p class="measurement" id="postgres-time">—</p>
+              <p class="metric-note" id="postgres-note">Waiting for a database read</p>
+            </div>
+            <div class="metric redis">
+              <h3>Redis</h3>
+              <p class="measurement" id="redis-time">—</p>
+              <p class="metric-note" id="redis-note">Waiting for a cache hit</p>
+            </div>
+          </div>
+
+          <h3 class="history-heading">Recent sign-ins</h3>
+          <p id="empty-history" class="hint">Lookup results appear here after you sign in.</p>
+          <ul id="history" aria-live="polite"></ul>
+        </section>
+      </div>
+
+      <section class="panel benchmark-panel" aria-labelledby="benchmark-heading">
+        <div class="benchmark-controls">
+          <div>
+            <h2 id="benchmark-heading">Large payload benchmark</h2>
+            <p class="hint">Compare identical payloads from 64 KiB to 8 MiB across PostgreSQL and Redis.</p>
+          </div>
+          <button id="benchmark-button" type="button">Run benchmark</button>
+        </div>
+        <p id="benchmark-status" role="status"></p>
+        <div id="benchmark-results" class="benchmark-table" role="region" aria-label="Benchmark results" tabindex="0" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Payload</th>
+                <th scope="col">PostgreSQL median</th>
+                <th scope="col">Redis median</th>
+                <th scope="col">PostgreSQL p95</th>
+                <th scope="col">Redis p95</th>
+              </tr>
+            </thead>
+            <tbody id="benchmark-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

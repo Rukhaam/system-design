@@ -1,0 +1,15 @@
+{
+  "name": "token-cache-lab",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "db:up": "docker compose up -d --wait",
+    "kill": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/kill-ports.ps1"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.16.0",
+    "redis": "^5.0.0"
+  }
+}
