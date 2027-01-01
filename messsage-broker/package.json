@@ -1,0 +1,14 @@
+{
+  "name": "rabbitmq-work-queue-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "up": "docker compose up -d --wait",
+    "down": "docker compose down",
+    "send": "node producer.js",
+    "worker": "node consumer.js"
+  },
+  "dependencies": {
+    "amqplib": "^2.4.5"
+  }
+}

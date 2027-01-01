@@ -1,0 +1,18 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    # A stable hostname lets RabbitMQ find its data after a container rebuild.
+    hostname: rabbitmq
+    ports:
+      - "127.0.0.1:5672:5672"   # AMQP connections from Node.js
+      - "127.0.0.1:15672:15672" # Management dashboard
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 15
+
+volumes:
+  rabbit-data:
