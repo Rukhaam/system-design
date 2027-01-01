@@ -1,0 +1,21 @@
+{
+  "name": "message-stream-kafka",
+  "version": "1.0.0",
+  "description": "Relay delivery tracker and Kafka consumer group lab",
+  "private": true,
+  "scripts": {
+    "start": "docker compose up --build -d --wait",
+    "stop": "docker compose down",
+    "test": "node --test test/routes.test.js",
+    "test:live": "node test/live.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "kafkajs": "^2.2.4",
+    "pg": "^8.23.1",
+    "ws": "^8.23.4"
+  }
+}

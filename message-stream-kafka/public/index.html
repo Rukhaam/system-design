@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Relay · Kafka delivery tracker</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="data:," />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="#6848ee">
+            <path
+              d="M2 9 18 1 34 9 18 17Z M2 12 16.5 19.5 16.5 35 2 27Z M19.5 19.5 34 12 34 27 19.5 35Z"
+            /></svg
+          >Relay
+        </div>
+        <span class="divider"></span><span class="lab">Kafka Lab</span>
+        <span id="status" role="status">Connecting</span>
+        <button id="guide" class="btn"><span data-icon="book"></span>How it works</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="bar title">
+        <h1>Delivery tracker</h1>
+        <button class="btn" id="pause" title="Freeze the dashboard while Kafka keeps running">
+          <span data-icon="pause"></span>Pause view
+        </button>
+      </div>
+      <div class="dashboard">
+        <section class="card list">
+          <h2>Active deliveries <span id="count">0</span></h2>
+          <div id="deliveries"></div>
+        </section>
+        <section class="card map" aria-label="Simulated city map">
+          <svg
+            id="city"
+            viewBox="0 0 960 480"
+            preserveAspectRatio="xMidYMid slice"
+            aria-label="Delivery route"
+          ></svg>
+          <div class="caption">
+            <span data-icon="pin"></span><b id="current">Locating…</b><span id="remaining"></span>
+          </div>
+          <div class="zoom">
+            <button aria-label="Zoom in" id="plus" data-icon="plus"></button>
+            <button aria-label="Zoom out" id="minus" data-icon="minus"></button>
+            <button aria-label="Reset map" id="reset" data-icon="focus"></button>
+          </div>
+          <small>Simulated map · <span id="offset"></span></small>
+        </section>
+      </div>
+      <div class="bar title lower">
+        <h2>Kafka activity</h2>
+        <div class="switch">
+          <button id="groupsTab" aria-pressed="true">Consumer groups</button
+          ><button id="logsTab" aria-pressed="false">Database logs</button>
+        </div>
+      </div>
+      <section id="groups" class="card">
+        <div class="topic">
+          <div class="eyebrow"><span data-icon="layers"></span>Topic</div>
+          <h3>delivery.locations</h3>
+          <div id="partitions"></div>
+          <p>4 partitions · 1 producer</p>
+        </div>
+        <svg
+          class="fork"
+          viewBox="0 0 80 160"
+          preserveAspectRatio="none"
+          fill="none"
+          stroke="#bbb6d3"
+          stroke-width="1.6"
+        >
+          <path
+            d="M0 80H26Q38 80 38 68V52Q38 40 50 40H78M26 80Q38 80 38 92V108Q38 120 50 120H78M72 34L78 40 72 46M72 114L78 120 72 126"
+          />
+        </svg>
+        <div id="members">Reading assignments from Kafka…</div>
+      </section>
+      <section id="logs" class="card" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>Recorded</th>
+              <th>Delivery</th>
+              <th>Partition</th>
+              <th>Offset</th>
+              <th>Coordinates</th>
+              <th>Writer</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+      <footer>Simulated GPS updates every 2 seconds · One Kafka broker · PostgreSQL</footer>
+    </main>
+    <dialog>
+      <div class="bar">
+        <h2>How Relay works</h2>
+        <button aria-label="Close" data-icon="close" id="close"></button>
+      </div>
+      <p>Pick a delivery and follow its colored partition through both consumer groups.</p>
+      <h3>1. One producer, four partitions</h3>
+      <p>
+        Every two seconds the simulator publishes four GPS events to
+        <code>delivery.locations</code>. Each courier has a fixed partition. Its offset is the
+        position of an event in that partition.
+      </p>
+      <h3>2. Two writers share the work</h3>
+      <p>
+        In <code>delivery-logs</code>, one writer owns each partition at a time. Open Database logs
+        to see which writer stored each event. If a writer stops, Kafka reassigns its partitions.
+      </p>
+      <h3>3. A separate group moves the map</h3>
+      <p>
+        The only member of <code>live-tracking</code> reads all four partitions and forwards the
+        locations to your browser over WebSocket. Each group tracks its own offsets.
+      </p>
+      <p>
+        Routes repeat every four minutes. Pause view freezes this tab while Kafka keeps processing
+        events.
+      </p>
+      <a
+        href="https://kafka.apache.org/42/getting-started/introduction/"
+        target="_blank"
+        rel="noopener"
+        >Apache Kafka introduction ↗</a
+      >
+    </dialog>
+  </body>
+</html>
