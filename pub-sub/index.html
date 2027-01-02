@@ -1,0 +1,193 @@
+<!--
+  Algorithm
+  1. Connect to the WebSocket on the same port that served this page.
+  2. Send the display name and message as JSON when the form is submitted.
+  3. Render messages only after Redis routes them back through the server.
+  4. Disable sending during a disconnect and retry the connection.
+-->
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Relay · Redis chat</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eef2ed;
+      color: #173b36;
+      font: 16px system-ui;
+    }
+    main {
+      max-width: 760px;
+      margin: auto;
+      padding: clamp(12px, 4vw, 36px);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header,
+    form,
+    section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 {
+      margin: 0 auto 0 0;
+      font-size: 26px;
+      letter-spacing: -1px;
+    }
+    output {
+      background: #ffedcc;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+    .live {
+      background: #c5efd7;
+    }
+    article {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      background: white;
+      border: 1px solid #d8dfdb;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    section,
+    form {
+      padding: 16px;
+      background: #fafbf9;
+      flex-wrap: wrap;
+    }
+    input,
+    button {
+      padding: 12px;
+      border: 1px solid #ccd9d2;
+      border-radius: 10px;
+      font: inherit;
+    }
+    button {
+      background: #116654;
+      color: white;
+      cursor: pointer;
+      padding-inline: 20px;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    #name {
+      width: 160px;
+      padding: 8px;
+    }
+    #message {
+      flex: 1;
+      min-width: 100px;
+    }
+    #feed {
+      flex: 1;
+      overflow: auto;
+      padding: 0 22px;
+    }
+    #feed:empty::before {
+      content: "Open another server in a second tab and say hello.";
+      display: block;
+      text-align: center;
+      margin: 15vh auto;
+      color: #60746e;
+    }
+    p {
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+    small {
+      color: #617974;
+      font-weight: 400;
+      margin-left: 12px;
+    }
+    footer {
+      text-align: center;
+      color: #546c65;
+      font-size: 13px;
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Relay</h1>
+      <code id="port"></code><output id="status">Connecting</output>
+    </header>
+    <article>
+      <section>
+        <label for="name">Display name</label
+        ><input id="name" form="chat" required maxlength="24" />
+      </section>
+      <div id="feed" role="log" aria-label="Chat messages"></div>
+      <form id="chat">
+        <input
+          id="message"
+          aria-label="Message"
+          placeholder="Write a message…"
+          required
+          maxlength="500"
+          autocomplete="off"
+        />
+        <button disabled>Send</button>
+      </form>
+    </article>
+    <footer>Redis Pub/Sub · One shared room · Live messages only</footer>
+  </main>
+  <script>
+    const get = (id) => document.getElementById(id);
+    const button = document.querySelector("button");
+    get("port").textContent = "Port " + location.port;
+    get("name").value = "Guest " + location.port;
+    let socket;
+
+    function connect() {
+      socket = new WebSocket("ws://" + location.host + "/chat");
+      socket.onopen = () => {
+        get("status").textContent = "Connected";
+        get("status").className = "live";
+        button.disabled = false;
+      };
+      socket.onclose = (event) => {
+        get("status").textContent = event.reason || "Reconnecting…";
+        get("status").className = "";
+        button.disabled = true;
+        setTimeout(connect, 1500);
+      };
+      socket.onmessage = (event) => {
+        const { name, text, port, time } = JSON.parse(event.data);
+        const row = document.createElement("p");
+        const author = document.createElement("strong");
+        const meta = document.createElement("small");
+        author.textContent = name;
+        meta.textContent =
+          "via :" + port + " · " + new Date(time).toLocaleTimeString();
+        // Insert user content as plain text so markup stays inert.
+        row.append(author, meta, document.createElement("br"), text);
+        const feed = get("feed");
+        feed.append(row);
+        if (feed.childElementCount > 200) feed.firstChild.remove();
+        feed.scrollTop = feed.scrollHeight;
+      };
+    }
+
+    get("chat").onsubmit = (event) => {
+      event.preventDefault();
+      const name = get("name").value.trim();
+      const text = get("message").value.trim();
+      if (!name || !text || socket.readyState !== WebSocket.OPEN) return;
+      socket.send(JSON.stringify({ name, text }));
+      get("message").value = "";
+      get("message").focus();
+    };
+    connect();
+  </script>
+</html>

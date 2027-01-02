@@ -1,0 +1,14 @@
+# Algorithm
+# 1. Start one shared Redis broker on the loopback interface.
+# 2. Wait for PONG before reporting that the broker is ready.
+name: pub-sub-chat
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 20

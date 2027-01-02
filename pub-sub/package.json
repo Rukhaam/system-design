@@ -1,0 +1,15 @@
+{
+  "name": "redis-chat-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "redis:up": "docker compose up -d --wait",
+    "redis:down": "docker compose down",
+    "start": "node start.js",
+    "test": "node --test chat.test.js"
+  },
+  "dependencies": {
+    "redis": "^5.12.5",
+    "ws": "^8.23.4"
+  }
+}
